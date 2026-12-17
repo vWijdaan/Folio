@@ -1,0 +1,342 @@
+/* Folio — Shared Design Tokens, Latin Modern Typography & Ambient Canvas
+ * Single source of truth for both the live writing studio and the offline HTML archive.
+ */
+
+@font-face {
+  font-family: "Latin Modern";
+  src: url("/vendor/fonts/LM-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Latin Modern";
+  src: url("/vendor/fonts/LM-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Latin Modern";
+  src: url("/vendor/fonts/LM-bold.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Latin Modern";
+  src: url("/vendor/fonts/LM-bold-italic.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Folio Mono";
+  src: url("/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Atmospheric Light Palette */
+  --canvas-bg: rgba(255, 255, 255, 0.84);
+  --sidebar-glass: rgba(246, 247, 250, 0.56);
+  --list-glass: rgba(251, 251, 253, 0.66);
+  --popover-glass: rgba(255, 255, 255, 0.78);
+  --pill-glass: rgba(26, 26, 28, 0.88);
+  --pill-text: #f5f5f7;
+
+  --surface-hover: rgba(0, 0, 0, 0.042);
+  --surface-active: rgba(0, 113, 227, 0.11);
+  --surface-subtle: rgba(0, 0, 0, 0.028);
+
+  --ink: #1a1a1c;
+  --ink-secondary: rgba(26, 26, 28, 0.72);
+  --ink-tertiary: rgba(26, 26, 28, 0.48);
+  --ink-faint: rgba(26, 26, 28, 0.25);
+
+  --accent: #0071e3;
+  --accent-soft: rgba(0, 113, 227, 0.1);
+  --board-warn: #b45309;
+  --board-dot: rgba(26, 26, 28, 0.12);
+  --board-card: rgba(255, 255, 255, 0.88);
+  --board-card-soft: rgba(250, 250, 252, 0.66);
+  --board-edge: rgba(26, 26, 28, 0.34);
+  --danger: #d93025;
+  --danger-soft: rgba(217, 48, 37, 0.1);
+  --success: #28a745;
+
+  --hairline: rgba(0, 0, 0, 0.075);
+  --hairline-strong: rgba(0, 0, 0, 0.15);
+  --specular-rim: inset 0 0.5px 0 rgba(255, 255, 255, 0.88);
+  --code-bg: rgba(242, 243, 247, 0.68);
+
+  --shadow-glass: 0 24px 64px -12px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.09);
+  --shadow-pill: 0 12px 32px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+
+  --orb-1: radial-gradient(circle, rgba(152, 194, 255, 0.48) 0%, rgba(152, 194, 255, 0) 70%);
+  --orb-2: radial-gradient(circle, rgba(212, 192, 248, 0.40) 0%, rgba(212, 192, 248, 0) 70%);
+  --orb-3: radial-gradient(circle, rgba(250, 222, 198, 0.38) 0%, rgba(250, 222, 198, 0) 70%);
+  --backdrop-base: #eef1f7;
+
+  --font-display: "Latin Modern", "KaTeX_Main", "Computer Modern", Georgia, serif;
+  --font-text: "Latin Modern", "KaTeX_Main", "Computer Modern", Georgia, serif;
+  --font-mono: "Folio Mono", "KaTeX_Typewriter", "SF Mono", ui-monospace, monospace;
+
+  --measure: 82ch;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas-bg: rgba(20, 20, 23, 0.82);
+    --sidebar-glass: rgba(24, 24, 28, 0.58);
+    --list-glass: rgba(22, 22, 26, 0.68);
+    --popover-glass: rgba(34, 34, 38, 0.82);
+    --pill-glass: rgba(44, 44, 48, 0.92);
+    --pill-text: #f5f5f7;
+    --surface-hover: rgba(255, 255, 255, 0.055);
+    --surface-active: rgba(10, 132, 255, 0.22);
+    --surface-subtle: rgba(255, 255, 255, 0.035);
+    --ink: #f5f5f7;
+    --ink-secondary: rgba(245, 245, 247, 0.68);
+    --ink-tertiary: rgba(245, 245, 247, 0.44);
+    --ink-faint: rgba(245, 245, 247, 0.18);
+    --accent: #0a84ff;
+    --accent-soft: rgba(10, 132, 255, 0.18);
+    --board-warn: #f59e0b;
+    --board-dot: rgba(245, 245, 247, 0.12);
+    --board-card: rgba(30, 30, 34, 0.84);
+    --board-card-soft: rgba(26, 26, 30, 0.6);
+    --board-edge: rgba(245, 245, 247, 0.34);
+    --danger: #ff453a;
+    --danger-soft: rgba(255, 69, 58, 0.16);
+    --success: #30d158;
+    --hairline: rgba(255, 255, 255, 0.08);
+    --hairline-strong: rgba(255, 255, 255, 0.16);
+    --specular-rim: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+    --code-bg: rgba(36, 36, 42, 0.68);
+    --shadow-glass: 0 28px 72px -8px rgba(0, 0, 0, 0.65), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+    --shadow-pill: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+    --orb-1: radial-gradient(circle, rgba(46, 98, 198, 0.34) 0%, rgba(46, 98, 198, 0) 70%);
+    --orb-2: radial-gradient(circle, rgba(112, 74, 178, 0.26) 0%, rgba(112, 74, 178, 0) 70%);
+    --orb-3: radial-gradient(circle, rgba(34, 118, 138, 0.22) 0%, rgba(34, 118, 138, 0) 70%);
+    --backdrop-base: #0d0d10;
+  }
+}
+
+:root[data-theme="dark"] {
+  --canvas-bg: rgba(20, 20, 23, 0.82);
+  --sidebar-glass: rgba(24, 24, 28, 0.58);
+  --list-glass: rgba(22, 22, 26, 0.68);
+  --popover-glass: rgba(34, 34, 38, 0.82);
+  --pill-glass: rgba(44, 44, 48, 0.92);
+  --pill-text: #f5f5f7;
+  --surface-hover: rgba(255, 255, 255, 0.055);
+  --surface-active: rgba(10, 132, 255, 0.22);
+  --surface-subtle: rgba(255, 255, 255, 0.035);
+  --ink: #f5f5f7;
+  --ink-secondary: rgba(245, 245, 247, 0.68);
+  --ink-tertiary: rgba(245, 245, 247, 0.44);
+  --ink-faint: rgba(245, 245, 247, 0.18);
+  --accent: #0a84ff;
+  --accent-soft: rgba(10, 132, 255, 0.18);
+  --board-warn: #f59e0b;
+  --board-dot: rgba(245, 245, 247, 0.12);
+  --board-card: rgba(30, 30, 34, 0.84);
+  --board-card-soft: rgba(26, 26, 30, 0.6);
+  --board-edge: rgba(245, 245, 247, 0.34);
+  --danger: #ff453a;
+  --danger-soft: rgba(255, 69, 58, 0.16);
+  --success: #30d158;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --specular-rim: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+  --code-bg: rgba(36, 36, 42, 0.68);
+  --shadow-glass: 0 28px 72px -8px rgba(0, 0, 0, 0.65), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --shadow-pill: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+  --orb-1: radial-gradient(circle, rgba(46, 98, 198, 0.34) 0%, rgba(46, 98, 198, 0) 70%);
+  --orb-2: radial-gradient(circle, rgba(112, 74, 178, 0.26) 0%, rgba(112, 74, 178, 0) 70%);
+  --orb-3: radial-gradient(circle, rgba(34, 118, 138, 0.22) 0%, rgba(34, 118, 138, 0) 70%);
+  --backdrop-base: #0d0d10;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+/* Luminous Ambient Backdrop (gives frosted glass genuine depth & vibrancy) */
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--backdrop-base);
+}
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+}
+.orb-a { width: 720px; height: 720px; top: -220px; left: -140px; background: var(--orb-1); }
+.orb-b { width: 640px; height: 640px; bottom: -220px; left: 16%; background: var(--orb-2); }
+.orb-c { width: 680px; height: 680px; top: 10%; right: -200px; background: var(--orb-3); }
+
+/* Shared KaTeX optical alignment */
+.katex { font-size: 1.04em; }
+.math-block .katex-display { margin: 0.35em 0; font-size: 1.06em; }
+
+/* ==========================================================================
+   Shared prose typography
+   ========================================================================== */
+.prose {
+  font-size: 18px;
+  line-height: 1.76;
+  letter-spacing: 0;
+  color: var(--ink);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+}
+.prose > :first-child { margin-top: 0; }
+.prose h1, .prose h2, .prose h3, .prose h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  line-height: 1.28;
+  font-weight: 700;
+  margin-top: 2.1em;
+  margin-bottom: 0.65em;
+  color: var(--ink);
+}
+.prose h1 { font-size: 28px; }
+.prose h2 { font-size: 23px; }
+.prose h3 { font-size: 19px; font-style: italic; font-weight: 600; }
+.prose h4 { font-size: 17px; color: var(--ink-secondary); }
+.prose p { margin: 0 0 1.2em; }
+.prose ul, .prose ol { margin: 0 0 1.25em; padding-left: 1.45em; }
+.prose li { margin: 0.34em 0; }
+.prose li::marker { color: var(--ink-tertiary); }
+
+/* Checklist controls */
+.prose ul.checklist { list-style: none; padding-left: 0; }
+.prose .task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 0.42em 0;
+}
+.prose .task-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 6px 0 0;
+  border-radius: 50%;
+  border: 1.4px solid var(--hairline-strong);
+  background: transparent;
+  flex-shrink: 0;
+  position: relative;
+  transition: background 0.18s var(--ease-out), border-color 0.18s var(--ease-out), transform 0.12s var(--ease-out);
+}
+.prose .task-item input[type="checkbox"]:not(:disabled) { cursor: pointer; }
+.prose .task-item input[type="checkbox"]:not(:disabled):hover { border-color: var(--accent); }
+.prose .task-item input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.prose .task-item input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 5.5px;
+  top: 2.5px;
+  width: 4.5px;
+  height: 8.5px;
+  border: solid #fff;
+  border-width: 0 1.7px 1.7px 0;
+  transform: rotate(42deg);
+}
+.prose .task-item.is-done span,
+.prose .task-item[data-checked="true"] .task-text {
+  color: var(--ink-tertiary);
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-faint);
+}
+
+.prose blockquote {
+  margin: 1.7em 0;
+  padding: 2px 0 2px 20px;
+  border-left: 1.5px solid var(--hairline-strong);
+  color: var(--ink-secondary);
+  font-style: italic;
+}
+.prose blockquote p:last-child { margin-bottom: 0; }
+
+.prose hr {
+  border: none;
+  height: 0.5px;
+  background: var(--hairline-strong);
+  margin: 2.6em auto;
+  width: 38%;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--code-bg);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+/* Tables */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  border-top: 1.25px solid var(--ink);
+  border-bottom: 1.25px solid var(--ink);
+}
+.prose thead th {
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 0.6px solid var(--hairline-strong);
+  text-align: left;
+  color: var(--ink);
+}
+.prose tbody td {
+  padding: 9px 12px;
+  border-bottom: 0.5px solid var(--hairline);
+  color: var(--ink-secondary);
+}
+.prose tbody tr:last-child td { border-bottom: none; }
+
+/* Images & Wiki-Links */
+.note-image { position: relative; margin: 2em 0; text-align: center; }
+.note-image img, .prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+}
+.note-image figcaption {
+  margin-top: 9px;
+  font-size: 13px;
+  color: var(--ink-tertiary);
+  font-style: italic;
+}
+.wiki-link {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  padding-bottom: 0.5px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+  cursor: pointer;
+}
+.wiki-link:hover {
+  text-decoration: none;
+  background: var(--accent-soft);
+  border-bottom-color: var(--accent);
+  border-radius: 4px;
+}
+.wiki-missing { color: var(--ink-tertiary); border-bottom: 1px dashed var(--hairline-strong); }
+

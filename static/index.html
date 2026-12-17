@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Folio</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="/static/tokens.css" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/board.css" />
+</head>
+<body>
+  <!-- Luminous ambient atmospheric canvas that shines softly through frosted glass panes -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb orb-a"></div>
+    <div class="ambient-orb orb-b"></div>
+    <div class="ambient-orb orb-c"></div>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Pane 1: Translucent Vibrancy Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Library">
+      <div class="sidebar-top">
+        <div class="brand" aria-label="Folio">
+          <svg class="brand-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 4.5C5 3.67 5.67 3 6.5 3H18a1 1 0 0 1 1 1v15.5a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 19.5V4.5Z"/>
+            <path d="M9 3v18"/>
+            <path d="M12.5 8.5h3.5M12.5 12h2.5"/>
+          </svg>
+          <span class="brand-name">Folio</span>
+        </div>
+
+        <button type="button" class="glass-icon-btn" id="openSearchBtn" title="Search (⌘K)" aria-label="Search">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="9" cy="9" r="5.5"/>
+            <path d="M13.2 13.2L16.5 16.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <nav class="nav-group" aria-label="Smart Views">
+          <ul class="nav-list" id="smartViewsList"></ul>
+        </nav>
+
+        <nav class="nav-group" aria-label="Folders">
+          <div class="nav-group-header">
+            <span class="nav-group-label">Folders</span>
+            <button type="button" class="quiet-plus-btn" id="newFolderBtn" title="New Folder" aria-label="New Folder">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M8 3.2v9.6M3.2 8h9.6"/>
+              </svg>
+            </button>
+          </div>
+          <ul class="nav-list" id="foldersList"></ul>
+        </nav>
+
+        <nav class="nav-group" id="tagsNavGroup" aria-label="Tags">
+          <div class="nav-group-header">
+            <span class="nav-group-label">Tags</span>
+          </div>
+          <div class="tag-cloud" id="tagsList"></div>
+        </nav>
+      </div>
+
+      <footer class="sidebar-bottom">
+        <a class="archive-pill" id="openArchiveLink" href="/archive/index.html" target="_blank" rel="noopener" title="Open compiled offline HTML archive">
+          <span class="pulse-dot" id="indexDot"></span>
+          <span class="archive-pill-label" id="indexStatusText">HTML Archive</span>
+          <svg class="mini-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5.5 10.5L10.5 5.5M6.5 5.5h4v4"/>
+          </svg>
+        </a>
+        <div class="sidebar-bottom-icons">
+          <button type="button" class="glass-icon-btn" id="settingsBtn" title="Vault & Archive Settings" aria-label="Settings">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="2.6"/>
+              <path d="M10 3.2v1.6M10 15.2v1.6M3.2 10h1.6M15.2 10h1.6M5.2 5.2l1.1 1.1M13.7 13.7l1.1 1.1M14.8 5.2l-1.1 1.1M6.3 13.7l-1.1 1.1"/>
+            </svg>
+          </button>
+          <button type="button" class="glass-icon-btn" id="themeToggleBtn" title="Appearance" aria-label="Toggle Appearance">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="6.2"/>
+              <path d="M10 3.8a6.2 6.2 0 0 0 0 12.4V3.8Z" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </aside>
+
+    <!-- Pane 2: Calm Translucent Note Column -->
+    <section class="note-list-pane" id="noteListPane" aria-label="Notes">
+      <header class="list-header">
+        <div class="list-header-row">
+          <h2 class="list-title" id="listTitle">All Notes</h2>
+          <div class="list-header-actions">
+            <button type="button" class="glass-icon-btn" id="sortToggleBtn" title="Sort order" aria-label="Toggle sort order">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6.5 4.5v11M6.5 4.5L4 7M6.5 4.5L9 7M13.5 15.5v-11M13.5 15.5L11 13M13.5 15.5L16 13"/>
+              </svg>
+            </button>
+            <button type="button" class="glass-icon-btn" id="newBoardBtn" title="New Spatial Board" aria-label="New Spatial Board">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.5" cy="6" r="2.2"/>
+                <circle cx="14.5" cy="6" r="2.2"/>
+                <circle cx="10" cy="14.5" r="2.2"/>
+                <path d="M7.7 6h4.6M6.7 7.9l2.2 4.6M13.3 7.9l-2.2 4.6"/>
+              </svg>
+            </button>
+            <button type="button" class="glass-icon-btn accent-tint" id="newNoteBtn" title="New Note" aria-label="New Note">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5V9"/>
+                <path d="M14.8 3.7a1.5 1.5 0 0 1 2.1 2.1l-6.6 6.6-2.9.8.8-2.9 6.6-6.6Z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="list-search-shell">
+          <svg class="search-inline-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="7.2" cy="7.2" r="4.4"/>
+            <path d="M10.6 10.6L13.5 13.5"/>
+          </svg>
+          <input type="search" class="list-search" id="listFilterInput" placeholder="Filter" autocomplete="off" />
+        </div>
+
+        <div class="trash-banner" id="trashBanner" hidden>
+          <span>Excluded from HTML archive</span>
+          <button type="button" class="danger-text-btn" id="emptyTrashBtn">Empty</button>
+        </div>
+      </header>
+
+      <div class="note-list-scroll" id="noteListScroll"></div>
+    </section>
+
+    <!-- Pane 3: Serene Writing Canvas -->
+    <main class="editor-pane" id="editorPane">
+      <header class="editor-topbar">
+        <div class="topbar-left">
+          <button type="button" class="glass-icon-btn" id="toggleSidebarBtn" title="Toggle Sidebar (⌘\)" aria-label="Toggle Sidebar">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="14" height="12" rx="2.5"/>
+              <path d="M7.5 4v12"/>
+            </svg>
+          </button>
+
+          <!-- Minimalist clickable folder breadcrumb (no raw <select>) -->
+          <button type="button" class="breadcrumb-pill" id="folderBreadcrumbBtn" title="Move to folder" hidden>
+            <svg class="mini-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.2 4.5A1.3 1.3 0 0 1 3.5 3.2h2.7l1.3 1.5h5A1.3 1.3 0 0 1 13.8 6v5.5a1.3 1.3 0 0 1-1.3 1.3h-9a1.3 1.3 0 0 1-1.3-1.3V4.5Z"/>
+            </svg>
+            <span id="folderBreadcrumbLabel">Root</span>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <span class="save-whisper" id="saveIndicator" aria-live="polite"></span>
+
+          <button type="button" class="glass-icon-btn" id="insertMenuTrigger" title="Insert Block (/)" aria-label="Insert Block" hidden>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M10 4.5v11M4.5 10h11"/>
+            </svg>
+          </button>
+
+          <button type="button" class="glass-icon-btn" id="pinNoteBtn" title="Pin Note" aria-label="Pin Note" hidden>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.5 3.8l3.7 3.7-1.4 1.4-1.3-.3-2.6 2.6.5 2.4-1.2 1.2-2.7-2.7-3.3 3.3-.7-.7 3.3-3.3-2.7-2.7 1.2-1.2 2.4.5 2.6-2.6-.3-1.3 1.5-1.3Z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="glass-icon-btn" id="moreActionsBtn" title="Note Actions" aria-label="Note Actions" hidden>
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <circle cx="5" cy="10" r="1.35"/>
+              <circle cx="10" cy="10" r="1.35"/>
+              <circle cx="15" cy="10" r="1.35"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Trashed Item Banner -->
+      <div class="trashed-note-bar" id="trashedNoteBar" hidden>
+        <span>In Trash — excluded from your offline archive.</span>
+        <div class="trashed-note-actions">
+          <button type="button" class="sheet-btn primary" id="restoreNoteBtn">Restore</button>
+          <button type="button" class="sheet-btn danger" id="permDeleteBtn">Delete Permanently</button>
+        </div>
+      </div>
+
+      <!-- Serene Empty State -->
+      <div class="editor-empty" id="editorEmpty" hidden>
+        <div class="editor-empty-inner">
+          <svg class="empty-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 6.5A2.5 2.5 0 0 1 9.5 4H24a1.5 1.5 0 0 1 1.5 1.5v20A2.5 2.5 0 0 1 23 28H9.5A2.5 2.5 0 0 1 7 25.5v-19Z"/>
+            <path d="M12 4v24"/>
+            <path d="M16.5 11.5h4.5M16.5 16h3.2"/>
+          </svg>
+          <p class="empty-caption">Quiet space for clear thought.</p>
+          <div class="empty-actions">
+            <button type="button" class="sheet-btn primary" id="emptyNewNoteBtn">New Note</button>
+            <button type="button" class="sheet-btn" id="emptyNewBoardBtn">New Board</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Native Spatial Storyboard Workspace -->
+      <div class="board-workspace" id="boardWorkspace" hidden>
+        <div class="board-header-pill" id="boardHeaderPill">
+          <input type="text" class="board-title-input" id="boardTitleInput" placeholder="Untitled Board" autocomplete="off" />
+          <div class="board-tags-inline" id="boardTagsEditor"></div>
+          <input type="text" class="tag-add-input board-tag-input" id="boardTagAddInput" placeholder="#tag" aria-label="Add board tag" />
+        </div>
+        <div class="board-canvas-host" id="boardCanvasHost"></div>
+        <div class="board-raw-wrap" id="boardRawWrap" hidden>
+          <textarea class="raw-md-editor board-raw-editor" id="rawBoardEditor" spellcheck="false" aria-label="Board JSON source"></textarea>
+        </div>
+        <button type="button" class="board-backlinks-pill" id="boardBacklinksBtn" hidden></button>
+        <div class="glass-menu board-backlinks-popover" id="boardBacklinksPopover" hidden>
+          <div class="glass-menu-label">Referenced By</div>
+          <div id="boardBacklinksList"></div>
+        </div>
+      </div>
+
+      <!-- Monograph Writing Canvas -->
+      <div class="editor-scroll" id="editorScroll">
+        <article class="editor-canvas">
+          <input type="text" class="note-title-input" id="noteTitleInput" placeholder="Untitled" autocomplete="off" />
+
+          <div class="note-meta-strip">
+            <span id="noteUpdatedLabel"></span>
+            <span class="meta-sep">·</span>
+            <span id="noteWordCount"></span>
+            <div class="note-tags-editor" id="noteTagsEditor"></div>
+            <input type="text" class="tag-add-input" id="tagAddInput" placeholder="#tag" aria-label="Add tag" />
+          </div>
+
+          <!-- WYSIWYG Canvas -->
+          <div class="wysiwyg-editor prose" id="wysiwygEditor" contenteditable="true" spellcheck="true" data-placeholder="Type / to insert, $…$ for math, or [[ to link."></div>
+
+          <!-- Quiet Raw Markdown Drawer -->
+          <textarea class="raw-md-editor" id="rawMdEditor" hidden spellcheck="false" aria-label="Markdown source"></textarea>
+
+          <!-- Context-only Floating Table Controls -->
+          <div class="table-controls glass-pill" id="tableControls" hidden>
+            <button type="button" data-tbl="addRow">+ Row</button>
+            <button type="button" data-tbl="addCol">+ Col</button>
+            <span class="pill-sep"></span>
+            <button type="button" data-tbl="delRow">− Row</button>
+            <button type="button" data-tbl="delCol">− Col</button>
+            <span class="pill-sep"></span>
+            <button type="button" data-tbl="delTable" class="danger-txt">Remove</button>
+          </div>
+
+          <!-- Referenced By (Backlinks) -->
+          <section class="backlinks-panel" id="backlinksPanel" hidden>
+            <div class="backlinks-heading" id="backlinksHeading">Referenced By</div>
+            <div class="backlinks-grid" id="backlinksGrid"></div>
+          </section>
+        </article>
+      </div>
+
+      <input type="file" id="imageFileInput" accept="image/*" hidden />
+      <input type="file" id="boardFigureFileInput" accept="image/*" hidden />
+    </main>
+  </div>
+
+  <!-- Floating Glass Selection Formatting Pill (appears ONLY when text is selected) -->
+  <div class="selection-pill" id="selectionPill" role="toolbar" aria-label="Text formatting" hidden>
+    <button type="button" data-cmd="bold" title="Bold (⌘B)"><strong>B</strong></button>
+    <button type="button" data-cmd="italic" title="Italic (⌘I)"><em>I</em></button>
+    <button type="button" data-cmd="strike" title="Strikethrough"><s>S</s></button>
+    <button type="button" data-cmd="inlineCode" title="Code"><code>&lt;/&gt;</code></button>
+    <span class="pill-sep"></span>
+    <button type="button" data-block="h2" title="Heading">H2</button>
+    <button type="button" data-block="h3" title="Subheading">H3</button>
+    <button type="button" data-cmd="quote" title="Quote">“</button>
+    <span class="pill-sep"></span>
+    <button type="button" data-cmd="inlineMath" title="Inline math">∑x</button>
+  </div>
+
+  <!-- Glassmorphic Slash / Insert Block Popover -->
+  <div class="glass-menu slash-menu" id="slashMenu" hidden>
+    <div class="glass-menu-label">Insert</div>
+    <div class="slash-menu-list" id="slashMenuList"></div>
+  </div>
+
+  <!-- Glassmorphic Folder Move Popover -->
+  <div class="glass-menu folder-popover" id="folderPopover" hidden>
+    <div class="glass-menu-label">Move to Folder</div>
+    <div class="folder-popover-list" id="folderPopoverList"></div>
+  </div>
+
+  <!-- Glassmorphic Overflow Actions Menu (•••) -->
+  <div class="glass-menu actions-menu" id="actionsMenu" hidden>
+    <button type="button" class="menu-row" id="actFocusMode">
+      <span>Focus Mode</span><span class="menu-shortcut">⌘⇧F</span>
+    </button>
+    <button type="button" class="menu-row" id="actRawMd">
+      <span id="actRawMdLabel">Edit Markdown Source</span><span class="menu-shortcut" id="actRawMdBadge">MD</span>
+    </button>
+    <a class="menu-row" id="actViewHtml" href="/archive/index.html" target="_blank" rel="noopener">
+      <span>Open HTML Page</span><span class="menu-shortcut">↗</span>
+    </a>
+    <div class="menu-divider"></div>
+    <button type="button" class="menu-row danger" id="actTrashNote">
+      <span>Move to Trash</span>
+    </button>
+  </div>
+
+  <!-- Wiki-Link Autocomplete Glass Popover -->
+  <div class="glass-menu wiki-popover" id="wikiPopover" hidden>
+    <div class="glass-menu-label">Link Note</div>
+    <div class="wiki-popover-list" id="wikiPopoverList"></div>
+  </div>
+
+  <!-- Equation editor -->
+  <div class="modal-backdrop" id="mathModal" hidden>
+    <div class="glass-sheet math-sheet" role="dialog" aria-modal="true" aria-label="Equation">
+      <div class="sheet-header">
+        <span class="sheet-title" id="mathModalTitle">Equation</span>
+        <span class="kbd-hint">⌘↵</span>
+      </div>
+      <div class="math-preview-stage" id="mathPreviewBox"></div>
+      <textarea class="math-source" id="mathInput" rows="3" placeholder="\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}" spellcheck="false"></textarea>
+      <div class="math-snippets" id="mathSnippets">
+        <button type="button" data-snip="\frac{a}{b}">a/b</button>
+        <button type="button" data-snip="\sum_{i=1}^{n}">∑</button>
+        <button type="button" data-snip="\int_{a}^{b}">∫</button>
+        <button type="button" data-snip="\sqrt{x}">√x</button>
+        <button type="button" data-snip="\lim_{x \to \infty}">lim</button>
+        <button type="button" data-snip="\mathbb{R}">ℝ</button>
+        <button type="button" data-snip="\alpha">α</button>
+        <button type="button" data-snip="\theta">θ</button>
+        <button type="button" data-snip="\nabla">∇</button>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="sheet-btn danger" id="mathDeleteBtn" hidden>Remove</button>
+        <div class="sheet-footer-right">
+          <button type="button" class="sheet-btn" id="mathCancelBtn">Cancel</button>
+          <button type="button" class="sheet-btn primary" id="mathApplyBtn">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command palette -->
+  <div class="modal-backdrop" id="cmdModal" hidden>
+    <div class="spotlight-dialog" role="dialog" aria-modal="true" aria-label="Search and commands">
+      <div class="spotlight-input-row">
+        <svg class="spotlight-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+          <circle cx="9" cy="9" r="5.5"/>
+          <path d="M13.2 13.2L16.8 16.8"/>
+        </svg>
+        <input type="search" class="spotlight-input" id="cmdInput" placeholder="Search notes, #tags, folders, or actions…" autocomplete="off" />
+        <span class="kbd-hint">ESC</span>
+      </div>
+      <div class="spotlight-results" id="cmdResults"></div>
+    </div>
+  </div>
+
+  <!-- Clean Native-Style Sheet Dialog -->
+  <div class="modal-backdrop" id="dialogModal" hidden>
+    <div class="glass-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-header">
+        <span class="sheet-title" id="dialogTitle">Dialog</span>
+      </div>
+      <p class="sheet-desc" id="dialogDesc"></p>
+      <input type="text" class="sheet-input" id="dialogInput" hidden autocomplete="off" />
+      <div class="sheet-footer">
+        <div></div>
+        <div class="sheet-footer-right">
+          <button type="button" class="sheet-btn" id="dialogCancelBtn">Cancel</button>
+          <button type="button" class="sheet-btn primary" id="dialogConfirmBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vault & Archive Settings Sheet -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="glass-sheet settings-sheet" role="dialog" aria-modal="true" aria-label="Vault Settings">
+      <div class="sheet-header">
+        <span class="sheet-title">Vault &amp; Offline Archive</span>
+      </div>
+      <div class="settings-body">
+        <label class="field-label" for="vaultPathInput">Vault folder (local or synced)</label>
+        <div class="field-row">
+          <input type="text" class="sheet-input" id="vaultPathInput" autocomplete="off" />
+          <button type="button" class="sheet-btn primary" id="saveVaultPathBtn">Switch</button>
+        </div>
+
+        <label class="field-label">Offline HTML Index (works directly via file://)</label>
+        <div class="path-readout">
+          <code id="archivePathReadout"></code>
+          <button type="button" class="sheet-btn" id="copyArchivePathBtn">Copy</button>
+        </div>
+
+        <p class="settings-stats" id="settingsStats"></p>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="sheet-btn" id="rebuildArchiveBtn">Rebuild Archive</button>
+        <div class="sheet-footer-right">
+          <button type="button" class="sheet-btn primary" id="settingsCloseBtn">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Figure (Inline SVG or Image) Glass Sheet -->
+  <div class="modal-backdrop" id="figureModal" hidden>
+    <div class="glass-sheet math-sheet" role="dialog" aria-modal="true" aria-label="Card Visual">
+      <div class="sheet-header">
+        <span class="sheet-title">Card Visual</span>
+        <div class="sheet-header-right">
+          <span class="kbd-hint">⌘↵</span>
+          <button type="button" class="sheet-btn" id="figureUploadBtn">Upload Image</button>
+        </div>
+      </div>
+      <div class="figure-preview-stage" id="figurePreviewBox"></div>
+      <label class="field-label" for="figureSvgInput">Inline SVG (&lt;svg viewBox="0 0 300 132"&gt;…&lt;/svg&gt;)</label>
+      <textarea class="math-source" id="figureSvgInput" rows="5" placeholder='<svg viewBox="0 0 300 132" xmlns="http://www.w3.org/2000/svg">…</svg>' spellcheck="false"></textarea>
+      <div class="sheet-footer">
+        <button type="button" class="sheet-btn danger" id="figureRemoveBtn" hidden>Remove</button>
+        <div class="sheet-footer-right">
+          <button type="button" class="sheet-btn" id="figureCancelBtn">Cancel</button>
+          <button type="button" class="sheet-btn primary" id="figureApplyBtn">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="/vendor/katex/katex.min.js"></script>
+  <script src="/vendor/hljs/highlight.min.js"></script>
+  <script src="/static/writing.js"></script>
+  <script src="/static/viewer.js"></script>
+  <script src="/static/canvas.js"></script>
+  <script src="/static/drafts.js"></script>
+  <script src="/static/client.js"></script>
+</body>
+</html>

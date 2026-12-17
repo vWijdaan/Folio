@@ -1,0 +1,15 @@
+[dependency-groups]
+dev = ["black", "mypy==2.5.0", "playwright==1.58.0"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+enable_error_code = [
+  "exhaustive-match", "ignore-without-code", "redundant-expr", "truthy-bool",
+  "possibly-undefined", "explicit-override", "mutable-override", "unused-awaitable",
+  "deprecated", "redundant-self", "unimported-reveal",
+]
+
+[tool.black]
+target-version = ["py314"]
