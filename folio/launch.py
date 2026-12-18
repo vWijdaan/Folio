@@ -1,13 +1,15 @@
 """Folio command line and the user's saved vault choice."""
 
 import argparse
+from http.server import ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from tempfile import NamedTemporaryFile
-import webbrowser
+from threading import Thread
 
 from .publish import Snapshot, build, publish
 from .session import Session
@@ -55,6 +57,23 @@ def save_vault(root: Path) -> None:
         staged.unlink(missing_ok=True)
 
 
+def _serve_window(server: ThreadingHTTPServer, url: str) -> None:
+    """Serve until the window closes. Its own profile keeps Chrome attached."""
+    window = subprocess.Popen(
+        [
+            "google-chrome-stable",
+            f"--app={url}",
+            f"--user-data-dir={Path.home()}/.local/share/folio",
+            "--no-first-run",
+        ]
+    )
+    Thread(target=server.serve_forever).start()
+    try:
+        window.wait()
+    finally:
+        server.shutdown()
+
+
 def _reset(root: Path, seed: bool) -> None:
     """An explicit reset clears only the original, named vault areas."""
     for name in ("notes", "assets", ".trash", "html", ".folio-sync.json"):
@@ -100,7 +119,7 @@ def build_parser() -> argparse.ArgumentParser:
             "--port", type=int, help=f"Bind port (default: {DEFAULT_PORT})"
         )
         command.add_argument(
-            "--open", action="store_true", help="Open Folio in your default browser"
+            "--open", action="store_true", help="Open Folio in its own window"
         )
     reset.add_argument(
         "--seed",
@@ -132,10 +151,11 @@ def main(argv: list[str] | None = None) -> int:
                 f"  Archive: {session.root / 'html/index.html'} (also at {url}/archive/)\n"
             )
             sys.stdout.flush()
-            if args.open:
-                webbrowser.open(url)
             try:
-                server.serve_forever()
+                if args.open:
+                    _serve_window(server, url)
+                else:
+                    server.serve_forever()
             except KeyboardInterrupt:
                 sys.stdout.write("\nStopping Folio.\n")
     except (OSError, ValueError, RuntimeError) as error:

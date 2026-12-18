@@ -3,7 +3,6 @@
 from collections.abc import Iterator
 from contextlib import closing, contextmanager, redirect_stdout
 from http.client import HTTPConnection, HTTPMessage
-from http.server import ThreadingHTTPServer
 from io import StringIO
 import json
 import os
@@ -97,16 +96,13 @@ class Launch(unittest.TestCase):
         with (
             _home() as home,
             redirect_stdout(StringIO()) as output,
-            patch("folio.launch.webbrowser.open") as browser,
-            patch.object(
-                ThreadingHTTPServer, "serve_forever", side_effect=KeyboardInterrupt
-            ),
+            patch("folio.launch.subprocess.Popen") as window,
         ):
             options = ["--host", "localhost", "--open", "--vault", "~/chosen"]
             self.assertEqual(main([*options, "serve", "--port", "0"]), 0)
             url = output.getvalue().splitlines()[0].split()[-1]
             self.assertRegex(url, r"^http://localhost:[1-9]\d*$")
-            browser.assert_called_once_with(url)
+            self.assertIn(f"--app={url}", window.call_args.args[0])
             self.assertTrue((home / "chosen/html/index.html").is_file())
             self.assertFalse((home / ".config/folio/config.json").exists())
 
